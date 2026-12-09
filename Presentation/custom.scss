@@ -1,0 +1,250 @@
+/*-- scss:defaults --*/
+
+// Change default presentation font
+$font-family-sans-serif: Arial, sans-serif;
+$font-size: 14px;
+
+//$body-bg: #f4f0ec !default;
+
+
+// Change heading font
+$headingFont: Arial, sans-serif;
+
+/*-- scss:rules --*/
+
+
+.reveal .slides section.vertical-centre {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.reveal .slides section.centre-title > h2{
+  text-align: center;
+  color: #138086;
+}
+
+/* Title slide */
+.reveal .slides section.title-slide {
+  background-color: #138086;
+  text-align: left;
+  padding: 0;
+}
+
+/* Hide the actual slide heading */
+.reveal .slides section.title-slide > h2 {
+  display: none;
+}
+
+/* Position title content */
+.title-content {
+  position: absolute;
+  top: 100px;
+  left: 0px;
+  width: 90%;
+  padding-left: 0px;
+  color: white;
+}
+
+/* Main title */
+.title-content h1 {
+  font-family: Arial, sans-serif;
+  font-size: 2.8em;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: left;
+  color: white;
+  margin: 0;
+}
+
+/* Horizontal line */
+.title-rule {
+  width: 320px;
+  height: 5px;
+  background-color: #b7cedb;
+  margin-top: 40px;
+  margin-bottom: 50px;
+}
+
+/* Presenter details */
+.presenter {
+  font-family: Arial, sans-serif;
+  font-size: 1em;
+  line-height: 1.6;
+  color: white;
+  padding-left: 10px;
+}
+
+.presenter strong {
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.separator {
+  padding: 0 5px;
+}
+
+
+
+.reveal .slide .button_container {
+  
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  
+}
+
+
+.reveal .slide .custom_button {
+ cursor: pointer;
+ background-color: transparent;
+ border: 1px solid black;
+ border-radius: 50px;
+ height: 50px;
+ width: 160px;
+ font-size: 16px;
+}
+
+.reveal .slide .custom_button:hover {
+ background-color: white;
+ border: 2px solid black;
+ 
+}
+
+
+
+
+/* Simple random sampling slide */
+
+.reveal .intro {
+  background: rgba(57, 123, 160, 0.09);
+  border-left: 5px solid #138086;
+  padding: 20px 25px;
+  margin: 15px 0 30px 0;
+  border-radius: 4px;
+  text-align: left;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.reveal .detail {
+  background: rgba(0, 0, 0, 0.035);
+  border-radius: 5px;
+  padding: 40px 40px;
+  margin-top: 10px;
+  font-size: 0.9em;
+  text-align: left;
+}
+
+.reveal .columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+  width: 100%;
+  margin-top: 15px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.reveal .columns > .column {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.reveal .callout {
+  font-size: 22px !important;
+}
+
+.reveal .callout-content {
+  padding: 20px 40px !important;
+}
+
+/* Code blocks */
+.reveal .slide pre code {
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+/* Inline code */
+.reveal .slide code {
+  font-size: 0.9em;
+}
+
+
+/* Coffee break timer */
+
+.coffee-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+}
+
+.coffee-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 5px;
+  font-size: 1em;
+  color: #285F60;
+}
+
+.coffee-controls input {
+  width: 65px;
+  padding: 5px;
+  text-align: center;
+  border: 1px solid #8BBDBB;
+  border-radius: 6px;
+  background: #F0F7F6;
+  color: #285F60;
+  font-size: 1em;
+}
+
+.coffee-controls button {
+  background: #138086;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 8px 18px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.coffee-controls button:hover {
+  background: #0D6267;
+}
+
+#coffee_visualisation {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+#coffee_svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 350px;
+}
+
+#coffee_countdown {
+  font-size: 6em;
+  font-weight: bold;
+  color: #138086;
+  font-variant-numeric: tabular-nums;
+  margin-top: -5px;
+}
+
+#coffee_status {
+  font-size: 0.75em;
+  color: #598787;
+  margin-top: 3px;
+}

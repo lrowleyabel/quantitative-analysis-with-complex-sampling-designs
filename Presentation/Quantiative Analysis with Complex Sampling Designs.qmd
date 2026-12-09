@@ -1,0 +1,702 @@
+---
+format:
+  revealjs:
+    theme:
+    - simple
+    - custom.scss
+    include-in-header:
+      text: "<link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-car.min.css\">\n<script>\n
+        \ window.odometerOptions = {\n    duration: 150,\n    theme: \"car\"\n  };\n</script>\n<script
+        src=\"https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/odometer.min.js\"></script>\n<script
+        src=\"https://d3js.org/d3.v7.min.js\"></script>\n"
+fontsize: 25px
+editor: visual
+resource_files:
+- custom.scss
+---
+
+## Title {.title-slide background-color="#138086"}
+
+```{=html}
+
+<div class="title-content">
+
+  <h1>
+    Quantitative Analysis With<br>
+    Complex Sampling<br>
+    Designs
+  </h1>
+
+  <div class="title-rule"></div>
+
+  <div class="presenter">
+    <strong>Laurence Rowley-Abel</strong><br>
+    PhD Researcher <span class="separator">•</span> University of Edinburgh
+  </div>
+
+</div>
+  
+```
+
+## Agenda
+
+**Part 1 - Presentation**
+
+- Recap of core concepts in sampling
+
+- Types of sampling design
+
+  - Simple random samples
+
+  - Stratified samples
+
+  - Clustered samples
+
+- Other features of sampling design
+
+- Why we need to account for complex sampling designs
+
+- How to account for complex sampling designs in R and Stata
+
+**Part 2 - Workshop**
+
+- Using the UK Household Longitudinal Study and its complex sampling design
+
+- Investigating other studies' sampling designs
+
+- Applying complex sampling designs in your own work
+
+## Title {.title-slide background-color="#138086"}
+
+```{=html}
+
+<div class="title-content">
+
+  <h1>
+    Recap of core sampling<br>
+    concepts<br>
+  </h1>
+
+  <div class="title-rule"></div>
+
+</div>
+  
+```
+
+## What are we trying to do as quantitative social scientists?
+
+Statistical **inference *-*** we want to **infer** something about a population based on a sample from that population
+
+::: {#population_sample_plot}
+:::
+
+::: button_container
+<button class="custom_button" id="population_sample_button">
+
+Take sample
+
+</button>
+:::
+
+```{=html}
+<script src="js/population_sample.js"></script>
+```
+
+## Sampling Error
+
+::: {style="font-size: 20px;"}
+We're interested in the proportion of the population who own a car. We take a random sample of 20 people and calculate the proportion. If we repeat this process, we will get a different result each time. This variation around the true population value is **sampling error.**
+:::
+
+::: {#sampling_error_plot}
+:::
+
+::: button_container
+<button class="custom_button" id="sampling_error_button">
+
+Take sample
+
+</button>
+
+<button class="custom_button" id="run_100_button">
+
+Run 100 samples
+
+</button>
+:::
+
+```{=html}
+<script src="js/sampling_error.js"></script>
+```
+
+## Sampling, Precision and Bias
+
+How we draw our sample from the population can have substantial effects on our sampling error, including:
+
+- **Precision**: how much variation in our sample statistic (e.g., proportion owning a car) we would get if we repeated the sampling process many time
+
+- **Bias**: whether our sample statistic is systematically different from the true population value
+
+::: {#precision_bias_plot}
+:::
+
+```{=html}
+<script src="js/precision_bias.js"></script>
+```
+
+## Sampling, Precision and Bias {.vertical-centre}
+
+In social science, we spend a lot of time and effort thinking about how our sampling designs might influence precision and bias
+
+But in other spheres, this is not always the case….
+
+There is a common misconception that simply having a very big sample size is sufficient. But sample size only helps with precision, not bias! With very large samples, you can be **precise but wrong.**
+
+## Example: UK Biobank
+
+::::: {style="display: flex; align-items: center; gap: 40px;"}
+::: {style="flex: 1; font-size: 24px;"}
+Sample of \~500,000 adults in the UK, containing detailed medical, health and biological specimen data
+
+One of the most funded datasets in the UK, with thousands of publications that use it
+
+Sampling was done by inviting households within about 25 miles of the study’s assessment centres (with adjustments to try to recruit sufficient levels of ethnic minorities and deprived groups)
+
+**Where were the assessment centres and how might this introduce bias?**
+
+Great lecture on bias in UK Biobank: <a href="https://www.youtube.com/watch?v=3i0X1pQO6gQ" target="_blank" rel="noopener noreferrer">Selection bias and UK Biobank with Dr Peter Tennant</a>
+:::
+
+::: {style="flex: 1;"}
+![Source: UK Biobank](images/uk_biobank_map.gif)
+:::
+:::::
+
+## Representative Samples: An Asset of Large Social Surveys {.vertical-centre}
+
+Studies such as:
+
+- UK Household Longitudinal Study (Understanding Society)
+- English Longitudinal Study of Ageing (ELSA)
+- Scottish Crime and Justice Survey (SCJS)
+
+do a lot of work to minimise bias to ensure their samples are broadly representative of the population. They provide researchers with the relevant information (sampling variables, weights) to make their analysis representative.
+
+Because of this, these studies have complex sample designs, which we will learn about today!
+
+## Title {.title-slide background-color="#138086"}
+
+```{=html}
+
+<div class="title-content">
+
+  <h1>
+    Types of sampling design
+  </h1>
+
+  <div class="title-rule"></div>
+
+</div>
+  
+```
+
+## Simple Random Samples {.vertical-centre}
+
+::: intro
+Start with a ‘sampling frame’ – a list of all units in the population (e.g., the postal address file which contains all UK addresses). Select a random sample of units from the sampling frame.
+:::
+
+::::: columns
+::: {.column .detail}
+**Advantages**
+
+- Random selection means the selected units should be fairly representative of the population, especially as sample size increases
+
+- Selected units are independent of each other (nothing in the sampling process links them together)
+:::
+
+::: {.column .detail}
+**Disadvantages**
+
+- Random chance may mean that certain groups are under-/over-represented due to sampling error
+
+- Units will be spread out geographically
+:::
+:::::
+
+## Stratified Samples {.vertical-centre}
+
+::: intro
+To address the issue of sampling error meaning certain groups may be over-/under-represented, we can use **stratified samples**:
+
+- the sampling frame is sorted into groups (called 'strata') based on characteristics you want to ensure are properly represented in your sample
+
+- a random sample is taken from within each of these strata
+:::
+
+::: detail
+The strata could just be something simple (e.g., urban/rural), but in reality, these strata are usually defined by multiple characteristics, e.g.:
+
+- Strata 1: addresses in urban, high deprivation, low ethnic minority areas
+- Strata 2: addresses in urban, high deprivation, high ethnic minority areas
+- Strata 3: addresses in rural, low deprivation, low ethnic minority areas
+- Etc...
+:::
+
+## Simple Random Samples
+
+Sampling frame of 400 people, in either group A or B. Take a random 10% sample.
+
+::: {#srs_plot}
+:::
+
+::: button_container
+<button class="custom_button" id="srs_button">
+
+Take sample
+
+</button>
+:::
+
+```{=html}
+<script src="js/simple_random_sample.js"></script>
+```
+
+## Stratified Samples
+
+Sort individuals in sampling frame by group (i.e., strata). Sample 10% from within each strata.
+
+::: {#stratified_plot}
+:::
+
+::: button_container
+<button class="custom_button" id="stratified_sample_button">
+
+Take sample
+
+</button>
+:::
+
+```{=html}
+<script src="js/stratified_sample.js"></script>
+```
+
+## Stratified Samples {.vertical-centre}
+
+::: callout-note
+One issue with stratified sampling is that it requires you to already have the relevant information about the units in the sampling frame in order to sort them into the strata.
+
+Since we often do not have that information, we usually use proxy information at the area level (e.g., stratifying on area-level deprivation instead of household income).
+:::
+
+::: callout-warning
+We need to make sure the information used for stratifying is well recorded for the sampling frame (e.g., not lots of missingness).
+:::
+
+## Clustered Samples {.vertical-centre}
+
+::: intro
+To address the issue of sampled units being geographically spread out, we can use **clustered sampling**:
+
+- units in the sampling frame are grouped into higher geographical units, called **primary sampling units** (PSUs)
+
+- a random sample of the PSUs is taken
+
+- from within each of the sampled PSUs, a random sample of units is taken
+:::
+
+::: detail
+Sampled units are then clustered geographically, making the data collection process more efficient. This sort of design is often called a 'multistage sampling design'.
+:::
+
+## Simple Random Samples
+
+::: {#srs_plot_2}
+:::
+
+::: button_container
+<button class="custom_button" id="srs_button_2">
+
+Take sample
+
+</button>
+:::
+
+```{=html}
+<script src="js/simple_random_sample_2.js"></script>
+```
+
+## Clustered Samples
+
+::: {#clustered_plot}
+:::
+
+::: button_container
+<button class="custom_button" id="clustered_sample_first_stage_button">
+
+Sample stage 1
+
+</button>
+
+<button class="custom_button" id="clustered_sample_second_stage_button">
+
+Sample stage 2
+
+</button>
+:::
+
+```{=html}
+<script src="js/clustered_sample.js"></script>
+```
+
+## Clustered and Stratified Samples {.vertical-centre}
+
+::: intro
+Often studies want to combine both clustering and stratification in their sampling design.
+
+To do this they follow this general approach:
+
+- Start with a sampling frame of all of your primary sampling units (PSUs) (e.g., postcode sectors)
+- Sort the PSUs into their relevant strata (e.g., urban, high deprivation, low ethnic minority postcode sectors etc.)
+- Take a random sample of the PSUs from within each strata
+- Take a random sample of units (e.g., addresses) from within each of the sampled PSUs (e.g., postcode sectors)
+:::
+
+## Title {.title-slide background-color="#138086"}
+
+```{=html}
+
+<div class="title-content">
+
+  <h1>
+    Other features of sampling designs
+  </h1>
+
+  <div class="title-rule"></div>
+
+</div>
+  
+```
+
+## Non-Response and Attrition {.vertical-centre}
+
+::: intro
+After all this, you have your sampled units. However, many of these sampled units may not want or be able to take part in the study. This is called **unit non-response**. Additionally, if it is a longitudinal study, many may drop out over time. This is called **attrition**.
+:::
+
+::: detail
+Non-response and attrition are rarely random processes. Usually, the probability of not responding or dropping out of a study is linked to factors such as age, gender, socio-economic status, employment status and health.
+
+This can make the sample **biased**.
+:::
+
+## Weights {.vertical-centre}
+
+::: intro
+To address this bias, we can use **weights**. These are values applied to each individual in our sample in order to give them more or less weight (i.e., importance) when we run analysis, so that the sample is more in line with the population.
+:::
+
+::: detail
+Unlike clustering and stratfication, which are done during the sampling process, the calculation and application of weights is done after sampling and data collection. Weights are provided as variables in the dataset.
+
+To calculate weights, the sample is compared to a 'gold standard' measurement of the population (usually the census), based on characteristics such as the proportion in particular age-gender groups, ethnic groups etc.
+
+Individuals in groups that are under-represented in the sample are given higher weights, while individuals that are over-represented are given lower weights.
+:::
+
+## Weights {.vertical-centre}
+
+::: callout-note
+Calculating weights is very complex and it is generally recomended to use weights that have been pre-calculated by the dataset teams, rather than trying to calculate your own!
+
+As well as the general approach set out on the last slide, processes such as modelling the probability of dropping out of the study over time are also used in the calculation of weights.
+
+To learn more, you can look at this online course from the UK Household Longitudinal Study team:
+
+<a href="https://www.understandingsociety.ac.uk/help/training/creating-tailored-weights/" target="_blank" rel="noopener noreferrer">Creating tailored weights - Understanding Society</a>
+:::
+
+## Over-sampling {.vertical-centre}
+
+::: intro
+When our sample is representative of the population, we may have only a small number of individuals in our sample from groups that make up a relatively small proportion of the population.
+
+This makes it hard to make precise statistical inferences about these groups, as our analysis will be **under-powered**.
+:::
+
+::: detail
+Example: imagine we are interested in the health of Chinese individuals in the England. Only 0.76% of the population reported their ethnicity as Chinese in the 2021 census so even with a sample of 10,000 people, we would expect to only have 76 Chinese individuals in our sample.
+:::
+
+## Over-sampling {.vertical-centre}
+
+::: intro
+To address this issue, studies sometimes **over-sample** small groups that may be of research interest. This means they deliberately attempt to sample a greater number of people from those groups than they would if they were making the sample representative of the population.
+
+Because these individuals are then over-represented in the sample, they are then **down-weighted** when weights are calculated to ensure that the sample remains representative of the population.
+:::
+
+## Complex sampling designs {.vertical-centre}
+
+![](images/complex_sampling_design_elements.png)
+
+##  {.vertical-centre}
+
+```{=html}
+<div id="coffee_timer" class="coffee-timer">
+
+  <div class="coffee-controls">
+    <label for="coffee_duration">Break duration</label>
+    <input type="number" id="coffee_duration" min="1" max="120" value="10">
+    <span>minutes</span>
+    <button id="coffee_start_button">Start coffee break</button>
+  </div>
+
+  <div id="coffee_visualisation">
+    <svg id="coffee_svg" viewBox="0 0 500 360" role="img"
+         aria-label="An animated coffee cup filling with coffee">
+    </svg>
+  </div>
+
+  <div id="coffee_countdown">10:00</div>
+
+</div>
+
+<script src="js/coffee_timer.js"></script>
+```
+
+
+## Title {.title-slide background-color="#138086"}
+
+```{=html}
+
+<div class="title-content">
+
+  <h1>
+    Why we need to account for complex designs
+  </h1>
+
+  <div class="title-rule"></div>
+
+</div>
+  
+```
+
+## Assumptions for valid inference {.vertical-centre}
+
+::: intro
+Simple random samples are useful because they meet two of the assumptions that are required to make valid inferences about a population based on a sample from that population:
+
+- Each unit in the population should have equal selection probability
+- Sampled units should be independent from each other
+
+However, complex sampling designs violate these assumptions due to non-random sampling meaning some units have higher probability of selection than others, and clustered designs meaning units are not fully independent from each other.
+:::
+
+## Clustering and non-independence {.vertical-centre}
+
+:::::: {style="display: flex; align-items: center; gap: 40px;"}
+:::: {style="flex: 1;"}
+::: intro
+When sampling is clustered, the sampled units are more likely to be more similar to each other than if they had been sampled at random from the population.
+
+Intuitively, this makes sense because clustering geographically means that sampled units come from the same area, and people who live in the same area are likely to be similar to each other on various characteristics.
+:::
+::::
+
+::: {style="flex: 1;"}
+![](images/cluster_map.png){height="400px"}
+:::
+::::::
+
+## Clustering and non-independence {.vertical-centre}
+
+Example with real data from the UK Household Longitudinal Study:
+
+![](images/pay_psu_plot)
+
+## Clustering and variance {.vertical-centre}
+
+::: intro
+The clustered nature of samples usually leads to variance of variables being artificially lower than it would be in a simple random sample.
+
+Lower variance leads to lower standard errors, which means p-values are smaller. **This means you could spuriously treat a result as statistically significant when it is actually non-significant.**
+:::
+
+::: detail
+For a given statistic (e.g., a proportion or a mean) the **design effect (DEFF)** is the ratio of the variance in our sample once accounting for the complex sample design relative to the variance in our sample if we just treated it as a simple random sample:
+
+$$DEFF = \frac{Var(\hat{\theta})_{\text{complex}}}
+{Var(\hat{\theta})_{\text{SRS}}}$$
+:::
+
+## Weights and bias {.vertical-centre}
+
+::: intro
+In complex sample designs, particular groups may be over-/under-represented relative to the population due to non-equal selection probabilities, over sampling etc.
+
+If we don't account for this, we may end up with results that are not representative of the population - i.e., **our results may be biased.**
+
+It is therefore important to apply weights to account for this bias.
+:::
+
+## Why account for complex sampling desings {.vertical-centre}
+
+::: intro
+Summary:
+
+- **Clustering**: needs to be accounted for to get accurate standard errors and p-values
+
+- **Weights**: need to be accounted for to get accurate point estimates (e.g., regression coefficients, means, proportions etc.)
+:::
+
+## Title {.title-slide background-color="#138086"}
+
+```{=html}
+
+<div class="title-content">
+
+  <h1>
+    How to account for complex designs
+  </h1>
+
+  <div class="title-rule"></div>
+
+</div>
+  
+```
+
+## Model-based and design-based approaches {.vertical-centre}
+
+::: intro
+To account for complex sampling design, we can either use a model-based or a design-based approach:
+
+- **Model-based**: this approach involves account for the aspects of the complex design as features in our model itself. For example, clustering within Primary Sampling Units might be accounted for through random effects in a multilevel model. However, accounting for all aspects (clustering, stratification, weights etc.) is difficult and can make models very complex. Additionally, the wrong model will lead to the wrong result!
+- **Design-based**: this approach involves structuring the model as we normally would but involves changing how parameters are estimated such that they are robust to the complex sampling design.
+:::
+
+## Model-based and design-based approaches {.vertical-centre}
+
+We usually use a design-based approach:
+
+> "In the model-based approach, the complexity of the survey design is built into the analysis by making the model more complex. In the design-based approach the quatities calculated that estimate the parameters of interest are either robust to the sampling complexity or make rather simple adjustments. The design-based approach is usually not as efficient as the model-based approach (may give wider standard errors and confidence intervals) but is almost always simpler and often safer (less chance of getting entirely the wrong answer)."
+
+*Pickles and Brand, 2006, Advanced Survey Design and Analysis Using Stata*
+
+## Design-based approach in Stata and R {.vertical-centre}
+
+::: intro
+In the design-based approach, the model is calculated using weighted parameter estimates and variances are estimated using methods that are robust to complex designs (often Taylor Linearisation).
+
+Thankfully, both Stata and R have fairly comprehensive methods that apply this to your models automatically:
+
+- In Stata, we use the `svy` set of commands
+- In R, we use the `survey` package[^1]
+:::
+
+[^1]: Lumley, 2024, survey: analysis of complex survey samples
+
+## Stata's `svy` commands {.vertical-centre}
+
+To analyse data from complex samples in Stata, you must first tell Stata the details of the sample design using the `svyset` command:
+
+``` stata
+svyset psu_variable [pweight = weight_variable], strata(strata_variable) singleunit(scaled)
+```
+
+<br> Where:
+
+- `psu_variable` is the variable in your dataset indicating which PSU each observation belongs to
+- `weight_variable` is the variable in your dataset indicating each observation's weight value
+- `strata_variable` is the variable in your dataset indicating which strata each observation belongs to
+- `singleunit(scaled)` is an option that tells Stata what to do if there is only one PSU within a specific strata (see `help svyset` for further details and options)
+
+## Stata's `svy` commands {.vertical-centre}
+
+We then apply the `svy:` prefix to normal Stata commands.
+
+``` stata
+// Calculate the mean of variable
+svy: mean variable
+
+// Calculate the proportions in each group of variable
+svy: tabulate variable
+
+// Run a linear regression of dependent_variable on independent_variable
+svy: regress dependent_variable independent_variable
+
+// Run a logistic regression of dependent_variable on independent_variable
+svy: logit dependent_variable independent_variable
+```
+
+## Stata's `svy` commands {.vertical-centre}
+
+::: callout-warning
+When we want to run a command on only part of our sample, we cannot filter the data like we usually do as Stata requires information on all observations in the sample to properly run the `svy` commands. Instead, we must use the `subpop` option of the `svy` prefix.
+:::
+
+``` stata
+// Create an binary identifier of a sub-sample of interest (e.g., urban individuals aged 40+)
+gen subsample = .
+replace subsample = 1 if urban == 1 & age >= 40
+replace subsample = 0 if urban == 2 | age < 40
+
+// Run a regression on the sub-sample of interest
+svy, subpop(subsample): regress dependent_variable independent_variable
+```
+
+## R's `survey` package {.vertical-centre}
+
+To analyse data from complex samples in R, you must first define a design object which contains the data and information about the sampling design:
+
+``` r
+library(survey)
+
+design_obj<- svydesign(ids = ~psu_variable, strata = ~strata_variable, weights = ~weight_variable, data = df)
+```
+
+<br> Where:
+
+- `psu_variable` is the variable in your dataset indicating which PSU each observation belongs to
+- `strata_variable` is the variable in your dataset indicating which strata each observation belongs to
+- `weight_variable` is the variable in your dataset indicating each observation's weight value
+
+## R's `survey` package {.vertical-centre}
+
+As in Stata, we need to tell R what to do when there is only one PSU within a specific strata, which it calls 'lonely PSUs'.
+
+``` r
+ options(survey.lonely.psu="adjust")
+```
+
+See the package documentation for further details and options: <a href="https://faculty.washington.edu/tlumley/old-survey/exmample-lonely.html" target="_blank" rel="noopener noreferrer">Lonely PSUs with the `survey` package</a>
+
+## R's `survey` package {.vertical-centre}
+
+We then pass the design object as an argument in the `survey` package's functions to run our analysis:
+
+``` r
+# Calculate the mean of variable
+svymean(formula = ~variable, design = design_object)
+
+# Calculate the proportions in each group of variable
+svytable(formula = ~variable, design = design_object)
+
+# Run a linear regression of dependent_variable on independent_variable
+svyglm(formula = dependent_variable ~ independent_variable, design = design_object, family = gaussian)
+
+# Run a logistic regression of dependent_variable on independent_variable
+svyglm(formula = dependent_variable ~ independent_variable, design = design_object, family = binomial)
+```
+
+## R's `survey` package {.vertical-centre}
+
+::: callout-warning
+When we want to run a function on only part of our sample, we cannot filter the data like we usually do as the `survey` functions require information on all observations in the sample to properly run. Instead, we must use the `subset` function when passing the design object to the function.
+:::
+
+``` r
+# Run a regression on the sub-sample of interest (e.g., urban individuals aged 40+)
+svyglm(formula = dependent_variable ~ independent_variable, design = subset(design_object, urban == 1 & age >= 40))
+```
+
